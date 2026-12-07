@@ -2,426 +2,77 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0f16"><title>Ph.Live Admin | Playlist Control Center</title>
+<meta name="theme-color" content="#090a0f"><title>Ph.Live Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  color-scheme: dark;
-  --bg: #0b0f16;
-  --surface: #121924;
-  --surface-raised: #182231;
-  --surface-soft: #0e141d;
-  --border: #273447;
-  --border-strong: #35455b;
-  --text: #f5f7fb;
-  --muted: #9baabd;
-  --muted-2: #718197;
-  --red: #e62836;
-  --red-hover: #f23a47;
-  --blue: #3d91ff;
-  --green: #42c98b;
-  --gold: #e9bd55;
-  --radius: 18px;
-  --shadow: 0 18px 46px rgba(0, 0, 0, .24);
-}
-* { box-sizing: border-box; }
-html { min-width: 320px; background: var(--bg); }
-body {
-  min-height: 100vh;
-  margin: 0;
-  background:
-    radial-gradient(760px 360px at 50% -190px, rgba(54, 105, 174, .25), transparent 72%),
-    var(--bg);
-  color: var(--text);
-  font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-button, input, textarea { font: inherit; }
-button { touch-action: manipulation; }
-.wrap { width: min(1180px, calc(100% - 40px)); margin: 26px auto 56px; }
-.site-header {
-  min-height: 70px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 0 2px 18px;
-  border-bottom: 1px solid rgba(148, 163, 184, .15);
-  margin-bottom: 26px;
-}
-.brand { display: inline-flex; align-items: center; gap: 13px; color: inherit; text-decoration: none; }
-.brand-mark {
-  width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px;
-  background: linear-gradient(145deg, #24354b, #151f2d); border: 1px solid #34475f;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.08); font-size: 15px; font-weight: 900; letter-spacing: -.7px;
-}
-.brand-mark span { color: var(--red); }
-.brand-copy { display: flex; flex-direction: column; gap: 1px; }
-.brand-title { font-size: 20px; font-weight: 850; letter-spacing: -.65px; line-height: 1.15; }
-.brand-subtitle { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1.45px; }
-.ph { color: var(--blue); } .live { color: var(--red); } .brand-admin { color: #d5dce7; font-size: .7em; letter-spacing: .08em; margin-left: 5px; }
-.header-actions { display: flex; align-items: center; gap: 12px; }
-.admin-label {
-  display: inline-flex; align-items: center; gap: 8px; color: #bdc8d7;
-  background: rgba(24, 34, 49, .75); border: 1px solid var(--border);
-  border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 700;
-}
-.online-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(66, 201, 139, .12); }
-.panel {
-  background: linear-gradient(145deg, rgba(21, 30, 43, .98), rgba(17, 24, 35, .98));
-  border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 18px 0;
-  box-shadow: var(--shadow);
-}
-.hidden { display: none !important; }
-h1, h2, h3, p { margin-top: 0; }
-h1 { margin-bottom: 0; } h2 { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -.35px; }
-h3 { margin: 0; font-size: 16px; line-height: 1.3; }
-small { color: var(--muted); }
-.muted { color: var(--muted); }
-.eyebrow { margin: 0 0 7px; color: #81baff; font-size: 10px; line-height: 1.2; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
-.section-description { color: var(--muted); margin: 7px 0 0; font-size: 13px; line-height: 1.55; }
-.section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
-.section-heading p { margin-bottom: 0; }
-.step-badge { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border: 1px solid #384b63; border-radius: 12px; color: #9ecaff; background: #19283a; font-size: 12px; font-weight: 800; }
-.admin-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; margin: 2px 2px 18px; }
-.admin-intro h2 { font-size: 28px; letter-spacing: -.75px; }
-.admin-intro p { color: var(--muted); margin: 8px 0 0; max-width: 640px; }
-.input-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr); gap: 16px; margin-top: 22px; }
-.field { display: flex; flex-direction: column; align-items: stretch; gap: 7px; margin: 0; color: #d6deea; font-size: 13px; font-weight: 700; }
-input:not([type=checkbox]), textarea {
-  width: 100%; color: var(--text); background: var(--surface-soft); border: 1px solid var(--border-strong);
-  border-radius: 11px; padding: 12px 14px; outline: none; transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
-}
-input:not([type=checkbox]) { min-height: 46px; }
-input::placeholder, textarea::placeholder { color: #78879b; opacity: 1; }
-input:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(61, 145, 255, .16); background: #101927; }
-input[type=file] { min-height: 48px; padding: 8px; color: var(--muted); cursor: pointer; }
-input[type=file]::file-selector-button {
-  min-height: 30px; margin-right: 10px; padding: 5px 11px; border: 0; border-radius: 7px;
-  background: #26384e; color: #eaf3ff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
-}
-input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); flex: 0 0 auto; }
-.file-help { margin-top: -2px; color: var(--muted-2); font-size: 11px; font-weight: 500; }
-.checkbox-row { display: flex; align-items: flex-start; gap: 11px; margin: 19px 0 0; color: #dce4ee; font-size: 13px; font-weight: 700; cursor: pointer; }
-.checkbox-row small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; }
-.action-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 19px; }
-.action-row .status { flex: 1 1 300px; }
-button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  width: auto; min-height: 42px; margin: 0; padding: 10px 16px; border: 1px solid transparent;
-  border-radius: 10px; background: var(--red); color: #fff; font-size: 12px; line-height: 1.2;
-  font-weight: 800; letter-spacing: .35px; cursor: pointer; transition: transform .15s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
-}
-button:hover:not(:disabled) { transform: translateY(-1px); background: var(--red-hover); }
-button:active:not(:disabled) { transform: translateY(0); }
-button:focus-visible { outline: 3px solid rgba(61,145,255,.45); outline-offset: 2px; }
-button:disabled { opacity: .5; cursor: not-allowed; }
-button.secondary { background: #202c3b; border-color: #344459; color: #e4ebf4; }
-button.secondary:hover:not(:disabled) { background: #29394e; }
-button.danger { background: rgba(154, 45, 55, .18); border-color: rgba(227, 82, 94, .34); color: #ff9da4; }
-button.danger:hover:not(:disabled) { background: rgba(180, 48, 60, .35); }
-button.ghost { background: transparent; border-color: #40516a; color: #d4e4f8; }
-button.ghost:hover:not(:disabled) { background: rgba(61,145,255,.1); border-color: #5d8ec2; }
-#upload, #saveEntry, #signIn { min-width: 160px; }
-.row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-.item {
-  padding: 18px; border: 1px solid var(--border); border-radius: 14px; margin: 12px 0;
-  background: rgba(11, 17, 26, .56); transition: border-color .16s ease, background .16s ease;
-}
-.item:hover { border-color: #3a506c; background: rgba(15, 23, 35, .8); }
-.item strong { display: block; margin-bottom: 4px; font-size: 15px; }
-.item .muted { font-size: 12px; }
-.item .row { margin-top: 14px; }
-.status { min-height: 20px; margin: 8px 0 0; white-space: pre-wrap; font-size: 13px; }
-.status.error { color: #ff8991; } .status.ok { color: #6ee0a8; }
-.playlist-list:empty::after { content: "No playlists uploaded yet."; display: block; padding: 22px; text-align: center; color: var(--muted); border: 1px dashed var(--border-strong); border-radius: 12px; }
-.manager { margin-top: 22px; }
-.manager-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 13px; background: rgba(9,14,21,.48); }
-.manager-toolbar .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.pill { display: inline-flex; align-items: center; min-height: 30px; padding: 5px 11px; border: 1px solid #355172; border-radius: 999px; background: rgba(42,91,146,.19); color: #b7d7ff; font-size: 12px; font-weight: 750; white-space: nowrap; }
-.editor-panel { padding: 20px; margin: 14px 0 22px; border: 1px solid var(--border); border-radius: 15px; background: rgba(10,15,23,.62); }
-.editor-panel .section-description { max-width: 780px; }
-.entry-guide { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 10px; padding: 12px 14px; border: 1px solid #28384c; border-radius: 10px; background: rgba(25,40,58,.55); color: #c6d8ed; font-size: 12px; }
-.entry-guide strong { color: #e7f1ff; white-space: nowrap; }
-.entry-guide code { color: #a8cdff; font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
-textarea { min-height: 158px; resize: vertical; font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; }
-.editor-footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
-.editor-footer .hint { flex: 1 1 280px; }
-.hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
-.channel-section { margin-top: 24px; }
-.channel-section-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
-.channel-section-header .section-description { margin-top: 4px; }
-.search-field { position: relative; display: block; width: min(340px, 100%); flex: 0 1 340px; }
-.search-field input { padding-left: 39px; min-height: 42px; font-size: 13px; }
-.search-symbol { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #8294aa; pointer-events: none; font-size: 17px; }
-.channel {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: center;
-  min-width: 0; margin: 9px 0; padding: 15px 16px; border: 1px solid var(--border); border-radius: 13px;
-  background: rgba(11,17,26,.55);
-}
-.channel-name { font-size: 14px; font-weight: 750; }
-.channel-url {
-  max-width: 100%; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.45;
-  overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.channel-access { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: #c3cedc; font-size: 12px; }
-.channel-access input { width: 16px; height: 16px; margin: 0; accent-color: var(--gold); }
-.access-pill { display: inline-flex; padding: 3px 8px; border: 1px solid; border-radius: 999px; font-size: 10px; font-weight: 850; letter-spacing: .45px; }
-.access-pill.premium { background: rgba(145,102,22,.18); color: #f7d576; border-color: #705922; }
-.access-pill.free { background: rgba(31,122,79,.18); color: #76e0ac; border-color: #286c4d; }
-.channel-actions { display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex-wrap: wrap; }
-.channel-actions button { min-width: 68px; min-height: 36px; padding: 8px 11px; font-size: 10px; }
-.channel-order { grid-column: 1 / -1; display: flex !important; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 2px; }
-.channel-order-label { margin-right: 2px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .7px; }
-.channel-order button {
-  display: inline-flex !important; width: auto !important; min-width: 118px !important; min-height: 34px !important;
-  margin: 0 !important; padding: 7px 12px !important; border: 1px solid #3e6b9d !important;
-  border-radius: 8px !important; background: #1b3450 !important; color: #e7f2ff !important;
-  font-size: 10px !important; font-weight: 800 !important;
-}
-.channel-order button:hover:not(:disabled) { background: #24496f !important; }
-.channel-order button:disabled { opacity: .38 !important; cursor: not-allowed !important; }
-.empty { padding: 26px 18px; border: 1px dashed var(--border-strong); border-radius: 12px; color: var(--muted); text-align: center; }
-.section-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.section-title button { flex: 0 0 auto; }
-.login-card { width: min(100%, 460px); margin: 10px auto 30px; padding: 34px; }
-.login-mark { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 22px; border: 1px solid #354d68; border-radius: 16px; background: #1b2b3e; color: #acd2ff; font-size: 16px; font-weight: 900; }
-.login-card h2 { font-size: 26px; letter-spacing: -.6px; }
-.login-card .section-description { margin-bottom: 24px; }
-.login-card .field { margin-top: 16px; }
-.login-card .button-primary { width: 100%; min-height: 48px; margin-top: 20px; }
-body.login-mode { min-height: 100svh; display: flex; align-items: center; }
-body.login-mode .wrap { width: min(460px, calc(100% - 32px)); margin: 24px auto; }
-body.login-mode .site-header { justify-content: center; border-bottom: 0; margin-bottom: 8px; padding-bottom: 8px; }
-body.login-mode .brand { justify-content: center; }
-body.login-mode .header-actions { display: none; }
-body.login-mode .login-card { margin-top: 8px; }
-@media (max-width: 760px) {
-  .wrap { width: min(100% - 28px, 680px); margin-top: 18px; }
-  .panel { padding: 19px; }
-  .input-grid { grid-template-columns: 1fr; gap: 14px; }
-  .admin-intro { align-items: flex-start; flex-direction: column; }
-  .admin-intro h2 { font-size: 24px; }
-  .manager-toolbar { align-items: flex-start; }
-  .channel-section-header { align-items: stretch; flex-direction: column; }
-  .search-field { width: 100%; flex-basis: auto; }
-}
-@media (max-width: 520px) {
-  .wrap { width: calc(100% - 22px); margin: 12px auto 32px; }
-  .site-header { min-height: 56px; padding-bottom: 13px; margin-bottom: 18px; }
-  .brand-mark { width: 40px; height: 40px; border-radius: 12px; }
-  .brand-title { font-size: 18px; }
-  .brand-subtitle { font-size: 9px; letter-spacing: 1.15px; }
-  .admin-label { display: none; }
-  .panel { padding: 16px; border-radius: 15px; }
-  .login-card { padding: 26px 22px; }
-  .login-card h2 { font-size: 23px; }
-  .section-heading { gap: 10px; }
-  .manager-toolbar { padding: 10px; }
-  .manager-toolbar .toolbar { width: 100%; }
-  .manager-toolbar .toolbar button { flex: 1 1 auto; }
-  .section-title { align-items: flex-start; }
-  .section-title small { display: none; }
-  .channel { grid-template-columns: minmax(0,1fr); }
-  .channel-actions { justify-content: flex-start; }
-  .channel-order { gap: 6px; }
-  .channel-order button { min-width: 108px !important; }
-  .item .row button { flex: 1 1 30%; }
-  .entry-guide { flex-direction: column; gap: 4px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
-}
+*{box-sizing:border-box}body{margin:0;background:#090a0f;color:#f6f6f8;font:15px Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.wrap{max-width:1100px;margin:34px auto;padding:0 20px}.brand{display:flex;align-items:center;margin-bottom:26px}.ph{color:#1685ff}.live{color:#ed101d}.muted{color:#9a9eaa}.panel{background:#171922;border:1px solid #292c36;border-radius:18px;padding:22px;margin:16px 0}input,textarea,button{font:inherit;border-radius:10px;padding:12px 13px;border:1px solid #373b48;background:#10121a;color:white;width:100%;margin:6px 0}textarea{min-height:180px;resize:vertical;font:13px ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.5}input[type=checkbox]{width:auto;margin-right:8px;accent-color:#1685ff}button{background:#ed101d;border:0;font-weight:800;cursor:pointer}button:disabled{opacity:.6;cursor:wait}button.secondary{background:#292d38}button.danger{background:#6f1820}button.ghost{background:transparent;border:1px solid #454957}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.item{padding:14px 0;border-top:1px solid #333642}.hidden{display:none!important}h1{margin:0;font-size:22px}h2{margin-top:0}h3{margin:0 0 8px}small{color:#9a9eaa}label{display:flex;align-items:center;margin:8px 0}.status{min-height:22px;white-space:pre-wrap}.pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#252a36;color:#b9c7df;font-size:12px}.channel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid #333642;min-width:0}.channel-order{grid-column:1/-1;display:flex!important;visibility:visible!important;opacity:1!important;gap:8px;align-items:center;flex-wrap:wrap;padding-top:2px}.channel-order button{display:inline-flex!important;visibility:visible!important;opacity:1!important;width:auto!important;min-width:116px!important;padding:9px 14px!important;margin:0!important;background:#174b80!important;border:1px solid #4c9be8!important;color:#fff!important;border-radius:8px!important;font-weight:800!important;align-items:center;justify-content:center}.channel-order button:disabled{background:#252a36!important;border-color:#454957!important;color:#8b93a3!important;opacity:.55!important;cursor:not-allowed!important}.channel-order-label{font-size:12px;color:#aeb3c0;margin-right:4px}.channel-name{font-weight:700}.channel-access{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:#b9c7df}.channel-access input{width:17px;height:17px;margin:0;accent-color:#d6a638}.access-pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.3px}.access-pill.premium{background:#4b3914;color:#ffd66b;border:1px solid #8b6a22}.access-pill.free{background:#173d2b;color:#70dfa0;border:1px solid #286b48}.channel-url{font-size:12px;color:#9a9eaa;overflow-wrap:anywhere}.channel-actions{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}.channel-actions button{width:auto;min-width:64px;padding:10px 12px;margin:3px}.channel-actions button.move{min-width:76px;padding:10px 12px;background:#203653;border:1px solid #4773a8;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:5px}.channel-actions button.move:disabled{opacity:.35;cursor:not-allowed}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.toolbar>*{flex:initial}.toolbar button{width:auto}.hint{font-size:13px;color:#aeb3c0;line-height:1.5}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.section-title button{width:auto}.empty{padding:22px;text-align:center;color:#9a9eaa;border:1px dashed #3a3e4a;border-radius:12px}.status.error{color:#ff7b83}.status.ok{color:#65d69a}
+/* Centered login card: retain the original Ph.Live dark design, only compact the dimensions. */
+body.login-mode{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+body.login-mode .wrap{width:100%;max-width:460px;margin:0;padding:0;display:flex;flex-direction:column;justify-content:center}
+body.login-mode .brand{justify-content:center;text-align:center;margin:0 0 18px}
+body.login-mode #login{width:100%;height:514px;min-height:514px;margin:0;padding:32px 28px;border-radius:18px;background:#171922;color:#f6f6f8;border:1px solid #292c36;box-shadow:0 16px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;justify-content:center}
+body.login-mode #login h2{font-size:24px;line-height:1.25;margin:0 0 22px;text-align:left;color:#f6f6f8}
+body.login-mode #login input{height:46px;margin:7px 0 10px;background:#10121a;color:#fff;border:1px solid #373b48;border-radius:10px;padding:12px 13px}
+body.login-mode #login input::placeholder{color:#858b99}
+body.login-mode #login button{height:50px;margin:16px 0 0;background:#ed101d;border-radius:10px;color:#fff}
+body.login-mode #login .status{text-align:left;margin:12px 0 0;color:#9a9eaa}
+@media(max-width:520px){body.login-mode{padding:18px 14px}body.login-mode .wrap{max-width:460px}body.login-mode #login{height:auto;min-height:420px;padding:34px 26px}body.login-mode #login h2{font-size:23px}}
 </style></head>
-<body class="login-mode">
-<main class="wrap">
-  <header class="site-header">
-    <div class="brand" aria-label="Ph.Live Admin">
-      <div class="brand-mark">PH<span>.</span></div>
-      <div class="brand-copy">
-        <h1 class="brand-title"><span class="ph">Ph</span><span class="live">.Live</span><span class="brand-admin">ADMIN</span></h1>
-        <small class="brand-subtitle">PLAYLIST CONTROL CENTER</small>
-      </div>
-    </div>
-    <div class="header-actions">
-      <span class="admin-label"><span class="online-dot"></span>Administrator workspace</span>
-      <button class="secondary" id="logout" type="button">Log out</button>
-    </div>
-  </header>
-
-  <section id="login" class="panel login-card">
-    <div class="login-mark">PH<span>.</span></div>
-    <p class="eyebrow">Secure administrator access</p>
-    <h2>Welcome back</h2>
-    <p class="section-description">Sign in to manage the Ph.Live channel playlists.</p>
-    <label class="field" for="email">Admin email
-      <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
-    </label>
-    <label class="field" for="password">Password
-      <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password">
-    </label>
-    <button id="signIn" class="button-primary" type="button">Sign in <span aria-hidden="true">→</span></button>
-    <p id="loginMsg" class="muted status" role="status" aria-live="polite"></p>
-  </section>
-
-  <section id="admin" class="hidden">
-    <div class="admin-intro">
-      <div>
-        <p class="eyebrow">Content management</p>
-        <h2>Playlist Control Center</h2>
-        <p>Upload playlists, manage channel access, and keep the published lineup organized.</p>
-      </div>
-    </div>
-
-    <section class="panel upload-panel" aria-labelledby="uploadTitle">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Add a playlist</p>
-          <h2 id="uploadTitle">Upload an M3U file</h2>
-          <p class="section-description">Choose a playlist file and give it a name. You can publish it now or keep it as a draft.</p>
-        </div>
-        <span class="step-badge" aria-hidden="true">01</span>
-      </div>
-      <div class="input-grid">
-        <label class="field" for="title">Playlist title
-          <input id="title" placeholder="For example: Main playlist" autocomplete="off">
-        </label>
-        <label class="field" for="file">M3U playlist file
-          <input id="file" type="file" accept=".m3u,.m3u8,text/plain">
-          <small class="file-help">Accepted formats: .m3u and .m3u8</small>
-        </label>
-      </div>
-      <label class="checkbox-row" for="publish">
-        <input id="publish" type="checkbox" checked>
-        <span>Publish immediately<small>The playlist will be available to users as soon as it is saved.</small></span>
-      </label>
-      <div class="action-row">
-        <button id="upload" class="button-primary" type="button"><span aria-hidden="true">↑</span> Upload playlist</button>
-        <p id="uploadMsg" class="muted status" role="status" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <section class="panel library-panel" aria-labelledby="libraryTitle">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Your playlists</p>
-          <h2 id="libraryTitle">Playlist library</h2>
-          <p class="section-description">Open a playlist to edit channels, change access, or update its publishing status.</p>
-        </div>
-      </div>
-      <div id="list" class="playlist-list muted" aria-live="polite">Loading playlists…</div>
-    </section>
-
-    <section id="manager" class="panel manager hidden" aria-labelledby="managerTitle">
-      <div class="section-title">
-        <div>
-          <p class="eyebrow">Playlist editor</p>
-          <h2 id="managerTitle">M3U Manager</h2>
-          <small id="managerMeta">Edit channels in this playlist.</small>
-        </div>
-        <button class="secondary" id="closeManager" type="button">Close manager</button>
-      </div>
-
-      <div class="manager-toolbar">
-        <span class="pill" id="channelCount">0 channels</span>
-        <div class="toolbar">
-          <button class="secondary" id="refreshM3u" type="button">Reload playlist</button>
-          <button class="ghost" id="downloadM3u" type="button" disabled>Download M3U</button>
-        </div>
-      </div>
-
-      <section class="editor-panel" aria-labelledby="editorHeading">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Channel entry</p>
-            <h3 id="editorHeading">Add channel</h3>
-            <p class="section-description">Paste one complete channel entry: a line starting with <code>#EXTINF</code>, followed by its stream URL. You can also include headers or DASH/ClearKey lines.</p>
-          </div>
-          <span class="step-badge" aria-hidden="true">02</span>
-        </div>
-        <div class="entry-guide">
-          <strong>Example</strong>
-          <code>#EXTINF:-1,Channel name<br>https://example.com/live.m3u8</code>
-          <span>Paste one entry only. Leave out the playlist-wide <code>#EXTM3U</code> header.</span>
-        </div>
-        <label class="field" for="entryText">M3U channel entry
-          <textarea id="entryText" spellcheck="false" aria-describedby="entryHelp" placeholder="#EXTINF:-1 group-title=&quot;Local&quot;,Channel name&#10;https://example.com/live.m3u8"></textarea>
-        </label>
-        <div class="editor-footer">
-          <button id="saveEntry" class="button-primary" type="button">Add channel</button>
-          <button class="secondary hidden" id="cancelEdit" type="button">Cancel edit</button>
-          <span class="hint" id="entryMode">New channel will be added to the end of this playlist.</span>
-        </div>
-        <p id="entryHelp" class="hint">The channel URL can be an authorized HLS (.m3u8) or DASH (.mpd) stream.</p>
-        <p id="managerMsg" class="muted status" role="status" aria-live="polite"></p>
-      </section>
-
-      <div class="channel-section">
-        <div class="channel-section-header">
-          <div>
-            <p class="eyebrow">Playlist contents</p>
-            <h3>Channels in playlist</h3>
-            <p class="section-description">Search channels, edit their entries, or adjust their order and access.</p>
-          </div>
-          <label class="search-field" for="channelSearch">
-            <span class="search-symbol" aria-hidden="true">⌕</span>
-            <input id="channelSearch" type="search" placeholder="Search channels…" autocomplete="off" aria-label="Search channels">
-          </label>
-        </div>
-        <div id="channelList"><div class="empty">Reload a playlist to view its channels.</div></div>
-      </div>
-    </section>
-  </section>
-</main>
+<body class="login-mode"><main class="wrap">
+<div class="brand"><div><h1><span class="ph">Ph</span><span class="live">.Live</span> ADMIN</h1><small>PLAYLIST CONTROL CENTER</small></div></div>
+<section id="login" class="panel"><h2>Administrator sign in</h2><input id="email" type="email" autocomplete="username" placeholder="Admin email"><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button id="signIn">SIGN IN</button><p id="loginMsg" class="muted status" role="status"></p></section>
+<section id="admin" class="hidden">
+<div class="panel"><div class="row"><div><h2>Upload playlist</h2><small>Upload an M3U file and choose whether to publish it.</small></div><button class="secondary" id="logout" style="max-width:130px">LOG OUT</button></div><input id="title" placeholder="Playlist title (e.g. Main playlist)"><input id="file" type="file" accept=".m3u,.m3u8,text/plain"><label><input id="publish" type="checkbox" checked> Publish immediately</label><button id="upload">UPLOAD &amp; SAVE</button><p id="uploadMsg" class="muted status" role="status"></p></div>
+<div class="panel"><h2>Playlist library</h2><div id="list" class="muted">Loading…</div></div>
+<section id="manager" class="panel hidden">
+ <div class="section-title"><div><h2 id="managerTitle">M3U Manager</h2><small id="managerMeta">Edit channels in this playlist.</small></div><button class="secondary" id="closeManager">CLOSE</button></div>
+ <div class="toolbar" style="margin:14px 0"><span class="pill" id="channelCount">0 channels</span><button class="secondary" id="refreshM3u">RELOAD PLAYLIST</button><button class="ghost" id="downloadM3u">DOWNLOAD M3U</button></div>
+ <div class="panel" style="margin:12px 0;background:#11131b">
+  <h3 id="editorHeading">Add channel</h3>
+  <p class="hint">Paste one complete M3U channel entry. Supports <code>#EXTINF</code>, <code>#EXTVLCOPT</code>, <code>#KODIPROP</code>, headers and the stream URL. You can paste a simple entry or a DASH/ClearKey entry.</p>
+  <textarea id="entryText" spellcheck="false" placeholder="#EXTINF:-1 group-title=\"Local\" tvg-logo=\"https://...\",Channel name&#10;https://example.com/live.mpd"></textarea>
+  <div class="toolbar"><button id="saveEntry">ADD CHANNEL</button><button class="secondary hidden" id="cancelEdit">CANCEL EDIT</button><span class="hint" id="entryMode">New channel will be appended to the playlist.</span></div>
+  <p id="managerMsg" class="muted status" role="status"></p>
+ </div>
+ <div class="section-title"><h3>Channels in playlist</h3><small>Use the blue MOVE UP / MOVE DOWN controls below each channel to change its order.</small></div>
+ <div id="channelList"><div class="empty">Load a playlist to view its channels.</div></div>
+</section>
+</section></main>
 <script>
 const SUPABASE_URL='https://zfxbhtwqlvpozprgqhnq.supabase.co';
 const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpmeGJodHdxbHZwb3pwcmdxaG5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1MTg4MTMsImV4cCI6MjEwOTA5NDgxM30.nsEnz5AGaBT2BiOvwM0KYypxzN3Ie395SZKG3_IVRmE';
 const STORAGE_BUCKET='vanta-playlists';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let session=null, activePlaylist=null, m3uText='', entries=[], editingIndex=-1, playlistLoaded=false;
+let session=null, activePlaylist=null, m3uText='', entries=[], editingIndex=-1;
 const $=id=>document.getElementById(id);const msg=(id,t,kind='')=>{const e=$(id);e.textContent=t;e.className='muted status '+kind};
 async function showAdmin(s){session=s;const {data:admin,error}=await sb.from('admin_users').select('user_id').eq('user_id',s.user.id).maybeSingle();if(error||!admin){await sb.auth.signOut();session=null;$('admin').classList.add('hidden');$('login').classList.remove('hidden');document.body.classList.add('login-mode');document.body.classList.add('login-mode');msg('loginMsg',error?error.message:'This account is not an administrator.','error');return false}$('login').classList.add('hidden');$('admin').classList.remove('hidden');document.body.classList.remove('login-mode');msg('loginMsg','');await load();return true}
 $('signIn').onclick=async()=>{const b=$('signIn');b.disabled=true;msg('loginMsg','Signing in…');const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)msg('loginMsg',error.message,'error');else await showAdmin(data.session);b.disabled=false};$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('signIn').click()});$('logout').onclick=async()=>{await sb.auth.signOut();session=null;location.reload()};
 $('upload').onclick=async()=>{const b=$('upload'),file=$('file').files[0],title=$('title').value.trim();if(!file||!title){msg('uploadMsg','Choose an M3U file and enter a title.','error');return}if(!/\.m3u8?$/i.test(file.name)){msg('uploadMsg','Please upload an .m3u or .m3u8 file.','error');return}b.disabled=true;const path=crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');msg('uploadMsg','Uploading…');const up=await sb.storage.from(STORAGE_BUCKET).upload(path,file,{contentType:'application/vnd.apple.mpegurl',upsert:false});if(up.error){msg('uploadMsg',up.error.message,'error');b.disabled=false;return}const ins=await sb.from('playlists').insert({title,storage_path:path,is_published:$('publish').checked,uploaded_by:session.user.id});if(ins.error){await sb.storage.from(STORAGE_BUCKET).remove([path]);msg('uploadMsg',ins.error.message,'error');b.disabled=false;return}msg('uploadMsg','Playlist uploaded successfully.','ok');$('file').value='';$('title').value='';await load();b.disabled=false};
-async function load(){const {data,error}=await sb.from('playlists').select('*').order('updated_at',{ascending:false});if(error){$('list').textContent=error.message;return}$('list').innerHTML='';for(const p of data){const el=document.createElement('div');el.className='item';const title=document.createElement('strong');title.textContent=p.title;const meta=document.createElement('div');meta.className='muted';meta.textContent=(p.is_published?'PUBLISHED':'DRAFT')+' · '+new Date(p.created_at).toLocaleString();const row=document.createElement('div');row.className='row';const manage=document.createElement('button');manage.className='secondary';manage.textContent='Manage playlist';manage.onclick=()=>openManager(p);const toggle=document.createElement('button');toggle.className='secondary';toggle.textContent=p.is_published?'Unpublish':'Publish';toggle.onclick=async()=>{toggle.disabled=true;const r=await sb.from('playlists').update({is_published:!p.is_published,updated_at:new Date().toISOString()}).eq('id',p.id);if(r.error)alert(r.error.message);await load()};const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Delete this playlist?'))return;const r=await sb.from('playlists').delete().eq('id',p.id);if(r.error){alert(r.error.message);return}await sb.storage.from(STORAGE_BUCKET).remove([p.storage_path]);if(activePlaylist?.id===p.id)closeManager();await load()};row.append(manage,toggle,del);el.append(title,meta,row);$('list').append(el)}if(!data.length)$('list').textContent='No playlists uploaded yet.'}
+async function load(){const {data,error}=await sb.from('playlists').select('*').order('updated_at',{ascending:false});if(error){$('list').textContent=error.message;return}$('list').innerHTML='';for(const p of data){const el=document.createElement('div');el.className='item';const title=document.createElement('strong');title.textContent=p.title;const meta=document.createElement('div');meta.className='muted';meta.textContent=(p.is_published?'PUBLISHED':'DRAFT')+' · '+new Date(p.created_at).toLocaleString();const row=document.createElement('div');row.className='row';const manage=document.createElement('button');manage.className='secondary';manage.textContent='MANAGE M3U';manage.onclick=()=>openManager(p);const toggle=document.createElement('button');toggle.className='secondary';toggle.textContent=p.is_published?'UNPUBLISH':'PUBLISH';toggle.onclick=async()=>{toggle.disabled=true;const r=await sb.from('playlists').update({is_published:!p.is_published,updated_at:new Date().toISOString()}).eq('id',p.id);if(r.error)alert(r.error.message);await load()};const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='DELETE';del.onclick=async()=>{if(!confirm('Delete this playlist?'))return;const r=await sb.from('playlists').delete().eq('id',p.id);if(r.error){alert(r.error.message);return}await sb.storage.from(STORAGE_BUCKET).remove([p.storage_path]);if(activePlaylist?.id===p.id)closeManager();await load()};row.append(manage,toggle,del);el.append(title,meta,row);$('list').append(el)}if(!data.length)$('list').textContent='No playlists uploaded yet.'}
 function parseEntries(text){const lines=text.replace(/^\uFEFF/,'').replace(/\r/g,'').split('\n');const header=[];const blocks=[];let current=[];for(const line of lines){if(line.trim().startsWith('#EXTINF')){if(current.length)blocks.push(current);current=[line]}else if(current.length){current.push(line)}else if(line.trim())header.push(line)}if(current.length)blocks.push(current);return {header,blocks}}
 function entryName(block){const ext=block.find(x=>x.trim().startsWith('#EXTINF'))||'';const comma=ext.lastIndexOf(',');return comma>=0?ext.slice(comma+1).trim():'Unnamed channel'}
-function entryUrl(block){for(let i=block.length-1;i>=0;i--){const s=block[i].trim();if(s&&!s.startsWith('#'))return s}return ''}
-function validEntry(raw){const p=parseEntries(raw);if(p.blocks.length!==1)return 'Paste exactly one channel entry beginning with #EXTINF.';if(!p.blocks[0].some(x=>x.trim()&&!x.trim().startsWith('#')))return 'The channel entry needs a stream URL.';return ''}
-async function openManager(p){activePlaylist=p;editingIndex=-1;if($('channelSearch'))$('channelSearch').value='';$('manager').classList.remove('hidden');$('managerTitle').textContent='M3U Manager — '+p.title;$('managerMeta').textContent=(p.is_published?'Published playlist':'Draft playlist')+' · Changes are saved directly to this playlist.';$('entryText').value='';resetEditor();await fetchM3u()}
-function cleanStoragePath(value){let path=String(value||'').trim().replace(/^\/+/, '');if(path.startsWith(STORAGE_BUCKET+'/'))path=path.slice(STORAGE_BUCKET.length+1);return path}
-async function downloadStoredPlaylist(){
- const raw=String(activePlaylist?.storage_path||'').trim();
- if(!raw) return {error:{message:'This playlist record has no storage_path. Re-upload the original M3U or repair the playlist record.'}};
- const normalized=cleanStoragePath(raw), candidates=[...new Set([raw,normalized,normalized.replace(/^playlists\//,''),normalized.split('/').pop()])].filter(Boolean);
- let lastError=null;
- for(const path of candidates){const result=await sb.storage.from(STORAGE_BUCKET).download(path);if(!result.error)return {...result,resolvedPath:path};lastError=result.error;}
- // If the DB path is stale, look for the same filename in the bucket root and common folders.
- const filename=normalized.split('/').pop();
- for(const folder of ['', 'playlists', 'm3u', 'uploads']){
-  const listed=await sb.storage.from(STORAGE_BUCKET).list(folder,{limit:1000,search:filename});
-  if(listed.error){lastError=listed.error;continue;}
-  const match=(listed.data||[]).find(x=>x.name===filename);
-  if(match){const path=folder?folder+'/'+match.name:match.name;const result=await sb.storage.from(STORAGE_BUCKET).download(path);if(!result.error)return {...result,resolvedPath:path};lastError=result.error;}
+function entryUrlLine(block) {
+ for (let i = block.length - 1; i >= 0; i--) {
+  const line = block[i].trim();
+  if (line && !line.startsWith('#')) return i;
  }
- return {error:lastError||{message:'Object not found'},tried:candidates};
+ return -1;
 }
-async function fetchM3u(){if(!activePlaylist)return;playlistLoaded=false;m3uText='';entries=[];$('channelCount').textContent='0 channels';$('downloadM3u').disabled=true;renderEntries();msg('managerMsg','Loading playlist…');const result=await downloadStoredPlaylist();if(result.error){const path=activePlaylist.storage_path||'(empty storage_path)';msg('managerMsg','Unable to load playlist file. Stored path: '+path+'. '+result.error.message+'. Check that this object exists in the private vanta-playlists bucket and that the admin Storage SELECT policy allows access. If it was deleted, upload the original M3U again.','error');return}if(result.resolvedPath&&result.resolvedPath!==cleanStoragePath(activePlaylist.storage_path)){msg('managerMsg','Recovered playlist file at '+result.resolvedPath+'. Updating playlist record…','');const fix=await sb.from('playlists').update({storage_path:result.resolvedPath,updated_at:new Date().toISOString()}).eq('id',activePlaylist.id);if(fix.error){msg('managerMsg','File recovered, but playlist path could not be repaired: '+fix.error.message,'error');return}activePlaylist.storage_path=result.resolvedPath;}
- m3uText=await result.data.text();const parsed=parseEntries(m3uText);entries=parsed.blocks;playlistLoaded=true;$('downloadM3u').disabled=false;$('channelCount').textContent=entries.length+' channels';renderEntries();msg('managerMsg',entries.length?'Playlist loaded successfully.':'The file exists but contains no #EXTINF channel entries.','ok')}
-
+function entryUrl(block) {
+ const index = entryUrlLine(block);
+ return index < 0 ? '' : block[index].trim();
+}
+function validEntry(raw){const p=parseEntries(raw);if(p.blocks.length!==1)return 'Paste exactly one channel entry beginning with #EXTINF.';if(!p.blocks[0].some(x=>x.trim()&&!x.trim().startsWith('#')))return 'The channel entry needs a stream URL.';return ''}
+async function openManager(p){activePlaylist=p;editingIndex=-1;$('manager').classList.remove('hidden');$('managerTitle').textContent='M3U Manager — '+p.title;$('managerMeta').textContent=(p.is_published?'Published playlist':'Draft playlist')+' · Changes are saved directly to this playlist.';$('entryText').value='';resetEditor();await fetchM3u()}
+async function fetchM3u(){if(!activePlaylist)return;msg('managerMsg','Loading playlist…');const {data,error}=await sb.storage.from(STORAGE_BUCKET).download(activePlaylist.storage_path);if(error){msg('managerMsg','Unable to download playlist: '+error.message,'error');return}m3uText=await data.text();const parsed=parseEntries(m3uText);entries=parsed.blocks;$('channelCount').textContent=entries.length+' channels';renderEntries();msg('managerMsg','Playlist loaded successfully.','ok')}
 function renderEntries(){
  const root=$('channelList');root.innerHTML='';
  if(!entries.length){root.innerHTML='<div class="empty">No channels found in this playlist.</div>';return}
- const query=($('channelSearch')?.value||'').trim().toLocaleLowerCase();
- const visible=entries.map((block,index)=>({block,index})).filter(({block})=>{
-  if(!query)return true;
-  return entryName(block).toLocaleLowerCase().includes(query)||entryUrl(block).toLocaleLowerCase().includes(query);
- });
- if(!visible.length){root.innerHTML='<div class="empty">No channels match your search. Try another name or URL.</div>';return}
- visible.forEach(({block,index:i})=>{
+ entries.forEach((block,i)=>{
   const el=document.createElement('div');el.className='channel';
   const info=document.createElement('div');
   const name=document.createElement('div');name.className='channel-name';name.textContent=(i+1)+'. '+entryName(block);
-  const url=document.createElement('div');url.className='channel-url';url.textContent=entryUrl(block);url.title=entryUrl(block);
+  const url=document.createElement('div');url.className='channel-url';url.textContent=entryUrl(block);
   const access=document.createElement('div');access.className='channel-access';
   const premiumToggle=document.createElement('input');premiumToggle.type='checkbox';premiumToggle.checked=channelIsPremium(block);premiumToggle.id='premium-'+i;
   const accessLabel=document.createElement('label');accessLabel.htmlFor=premiumToggle.id;accessLabel.style.margin='0';accessLabel.style.cursor='pointer';accessLabel.textContent='Premium channel';
@@ -429,15 +80,34 @@ function renderEntries(){
   premiumToggle.addEventListener('change',()=>setChannelPremium(i,premiumToggle.checked,premiumToggle,accessBadge));
   access.append(premiumToggle,accessLabel,accessBadge);info.append(name,url,access);
   const actions=document.createElement('div');actions.className='channel-actions';
-  const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>editEntry(i);
-  const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Delete';del.onclick=()=>deleteEntry(i);
-  actions.append(edit,del);
+  const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='EDIT';edit.onclick=()=>editEntry(i);
+  const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='DELETE';del.onclick=()=>deleteEntry(i);
+  const editUrl = document.createElement('button');
+  editUrl.type = 'button';
+  editUrl.className = 'secondary';
+  editUrl.textContent = 'EDIT URL';
+  editUrl.disabled = !entryUrl(block);
+  editUrl.onclick = () => editStreamUrl(i);
+  actions.append(editUrl,edit,del);
   const order=document.createElement('div');order.className='channel-order';
-  const label=document.createElement('span');label.className='channel-order-label';label.textContent='ORDER';
-  const up=document.createElement('button');up.type='button';up.textContent='↑ Move up';up.title='Move channel up';up.setAttribute('aria-label','Move '+entryName(block)+' up');up.disabled=i===0;up.onclick=()=>moveEntry(i,-1);
-  const down=document.createElement('button');down.type='button';down.textContent='↓ Move down';down.title='Move channel down';down.setAttribute('aria-label','Move '+entryName(block)+' down');down.disabled=i===entries.length-1;down.onclick=()=>moveEntry(i,1);
+  const label=document.createElement('span');label.className='channel-order-label';label.textContent='REORDER:';
+  const up=document.createElement('button');up.type='button';up.textContent='↑ MOVE UP';up.title='Move channel up';up.setAttribute('aria-label','Move '+entryName(block)+' up');up.disabled=i===0;up.onclick=()=>moveEntry(i,-1);
+  const down=document.createElement('button');down.type='button';down.textContent='↓ MOVE DOWN';down.title='Move channel down';down.setAttribute('aria-label','Move '+entryName(block)+' down');down.disabled=i===entries.length-1;down.onclick=()=>moveEntry(i,1);
   order.append(label,up,down);el.append(info,actions,order);root.append(el);
  });
+}
+
+function editStreamUrl(index) {
+ const block = entries[index];
+ const urlLine = entryUrlLine(block);
+ if (urlLine < 0) return;
+ editEntry(index);
+ const editor = $('entryText');
+ let start = 0;
+ for (let i = 0; i < urlLine; i++) start += block[i].length + 1;
+ editor.setSelectionRange(start, start + block[urlLine].length);
+ $('editorHeading').textContent = 'Edit URL · ' + entryName(block);
+ $('entryMode').textContent = 'Paste the new URL over the selection, then choose Save modification.';
 }
 
 function channelIsPremium(block){return block.some(line=>/^\s*#PHLIVE:access=premium\s*$/i.test(line))}
@@ -459,11 +129,11 @@ async function setChannelPremium(i,isPremium,control,badge){
  if(!ok){entries[i]=previous;control.checked=channelIsPremium(previous);badge.textContent=control.checked?'PREMIUM':'FREE';badge.className='access-pill '+(control.checked?'premium':'free');}
  else renderEntries();
 }
-function editEntry(i){editingIndex=i;$('entryText').value=entries[i].join('\n');$('editorHeading').textContent='Modify channel';$('saveEntry').textContent='Save changes';$('cancelEdit').textContent='Cancel edit';$('cancelEdit').classList.remove('hidden');$('entryMode').textContent='Editing channel '+(i+1)+'. Saving publishes the updated M3U file according to the playlist status.';$('entryText').focus();msg('managerMsg','')}
-function resetEditor(){editingIndex=-1;$('editorHeading').textContent='Add channel';$('saveEntry').textContent='Add channel';$('cancelEdit').classList.add('hidden');$('entryMode').textContent='New channel will be appended to the playlist.'}
+function editEntry(i){editingIndex=i;$('entryText').value=entries[i].join('\n');$('editorHeading').textContent='Modify channel';$('saveEntry').textContent='SAVE MODIFICATION';$('cancelEdit').classList.remove('hidden');$('entryMode').textContent='Editing channel '+(i+1)+'. Saving publishes the updated M3U file according to the playlist status.';$('entryText').focus();msg('managerMsg','')}
+function resetEditor(){editingIndex=-1;$('editorHeading').textContent='Add channel';$('saveEntry').textContent='ADD CHANNEL';$('cancelEdit').classList.add('hidden');$('entryMode').textContent='New channel will be appended to the playlist.'}
 $('cancelEdit').onclick=()=>{resetEditor();$('entryText').value='';msg('managerMsg','Edit cancelled.')};
 function composeM3u(){const parsed=parseEntries(m3uText);const header=parsed.header.filter(x=>x.trim()!=='#EXTM3U');return ['#EXTM3U',...header,...entries.flatMap(b=>b)].join('\n')+'\n'}
-async function persistM3u(successMessage){if(!activePlaylist||!playlistLoaded){msg('managerMsg','Playlist is not loaded. Reload it or upload the original M3U before making changes.','error');return false;}const b=$('saveEntry');b.disabled=true;msg('managerMsg','Saving updated M3U…');const content=composeM3u();const blob=new Blob([content],{type:'application/vnd.apple.mpegurl'});const oldPath=activePlaylist.storage_path;const newPath=crypto.randomUUID()+'.m3u';const up=await sb.storage.from(STORAGE_BUCKET).upload(newPath,blob,{contentType:'application/vnd.apple.mpegurl',upsert:false});if(up.error){msg('managerMsg','Upload failed: '+up.error.message,'error');b.disabled=false;return false}const upd=await sb.from('playlists').update({storage_path:newPath,updated_at:new Date().toISOString()}).eq('id',activePlaylist.id);if(upd.error){await sb.storage.from(STORAGE_BUCKET).remove([newPath]);msg('managerMsg','Playlist record update failed: '+upd.error.message,'error');b.disabled=false;return false}await sb.storage.from(STORAGE_BUCKET).remove([oldPath]);activePlaylist.storage_path=newPath;activePlaylist.updated_at=new Date().toISOString();msg('managerMsg',successMessage,'ok');b.disabled=false;await load();$('managerTitle').textContent='M3U Manager — '+activePlaylist.title;return true}
+async function persistM3u(successMessage){if(!activePlaylist)return;const b=$('saveEntry');b.disabled=true;msg('managerMsg','Saving updated M3U…');const content=composeM3u();const blob=new Blob([content],{type:'application/vnd.apple.mpegurl'});const oldPath=activePlaylist.storage_path;const newPath=crypto.randomUUID()+'.m3u';const up=await sb.storage.from(STORAGE_BUCKET).upload(newPath,blob,{contentType:'application/vnd.apple.mpegurl',upsert:false});if(up.error){msg('managerMsg','Upload failed: '+up.error.message,'error');b.disabled=false;return false}const upd=await sb.from('playlists').update({storage_path:newPath,updated_at:new Date().toISOString()}).eq('id',activePlaylist.id);if(upd.error){await sb.storage.from(STORAGE_BUCKET).remove([newPath]);msg('managerMsg','Playlist record update failed: '+upd.error.message,'error');b.disabled=false;return false}await sb.storage.from(STORAGE_BUCKET).remove([oldPath]);activePlaylist.storage_path=newPath;activePlaylist.updated_at=new Date().toISOString();msg('managerMsg',successMessage,'ok');b.disabled=false;await load();$('managerTitle').textContent='M3U Manager — '+activePlaylist.title;return true}
 $('saveEntry').onclick=async()=>{const raw=$('entryText').value.trim();const error=validEntry(raw);if(error){msg('managerMsg',error,'error');return}const block=parseEntries(raw).blocks[0].map(x=>x.trimEnd());if(editingIndex>=0)entries[editingIndex]=block;else entries.push(block);const ok=await persistM3u(editingIndex>=0?'Channel modification saved successfully.':'Channel added and playlist saved successfully.');if(ok){$('entryText').value='';resetEditor();$('channelCount').textContent=entries.length+' channels';renderEntries()}};
 async function moveEntry(i,direction){
  if(i<0||i>=entries.length)return;
@@ -479,7 +149,7 @@ async function moveEntry(i,direction){
  renderEntries();$('channelCount').textContent=entries.length+' channels';
 }
 async function deleteEntry(i){const name=entryName(entries[i]);if(!confirm('Delete '+name+' from this playlist?'))return;const removed=entries.splice(i,1)[0];const ok=await persistM3u('Channel deleted and playlist saved successfully.');if(ok){if(editingIndex===i){$('entryText').value='';resetEditor()}$('channelCount').textContent=entries.length+' channels';renderEntries()}else entries.splice(i,0,removed)}
-$('channelSearch').addEventListener('input',renderEntries);$('refreshM3u').onclick=fetchM3u;$('closeManager').onclick=()=>closeManager();function closeManager(){$('manager').classList.add('hidden');if($('channelSearch'))$('channelSearch').value='';activePlaylist=null;entries=[];m3uText='';playlistLoaded=false;$('downloadM3u').disabled=true;$('entryText').value='';resetEditor()}
-$('downloadM3u').onclick=()=>{if(!activePlaylist||!playlistLoaded){msg('managerMsg','Load the playlist successfully before downloading.','error');return}const blob=new Blob([composeM3u()],{type:'application/vnd.apple.mpegurl'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(activePlaylist.title||'playlist').replace(/[^a-z0-9_-]/gi,'_')+'.m3u';a.click();URL.revokeObjectURL(a.href)};
+$('refreshM3u').onclick=fetchM3u;$('closeManager').onclick=()=>closeManager();function closeManager(){$('manager').classList.add('hidden');activePlaylist=null;entries=[];m3uText='';$('entryText').value='';resetEditor()}
+$('downloadM3u').onclick=()=>{if(!activePlaylist)return;const blob=new Blob([composeM3u()],{type:'application/vnd.apple.mpegurl'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(activePlaylist.title||'playlist').replace(/[^a-z0-9_-]/gi,'_')+'.m3u';a.click();URL.revokeObjectURL(a.href)};
 (async()=>{const {data:{session:s}}=await sb.auth.getSession();if(s)await showAdmin(s)})();sb.auth.onAuthStateChange((_event,s)=>{if(!s){session=null;$('admin').classList.add('hidden');$('login').classList.remove('hidden');document.body.classList.add('login-mode')}});
 </script></body></html>
